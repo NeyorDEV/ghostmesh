@@ -156,6 +156,8 @@ impl CertAuthority {
 
     /// TLS server settings presenting a fresh certificate for `<name>.ghost` (and the CA, so
     /// clients that only trust the authority can build the chain).
+    // shortcut: newer rustls deprecates `ring` (no post-quantum), move to aws-lc-rs when we want it
+    #[allow(deprecated)]
     pub fn server_config(&self, name: &str) -> Result<Arc<rustls::ServerConfig>, PkiError> {
         let (leaf, key) = self.issue(name)?;
         let mut cfg = rustls::ServerConfig::builder_with_provider(Arc::new(
@@ -270,6 +272,8 @@ mod tests {
     use super::*;
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
+    // shortcut: newer rustls deprecates `ring` (no post-quantum), move to aws-lc-rs when we want it
+    #[allow(deprecated)]
     fn client_config(ca: &CertAuthority) -> Arc<rustls::ClientConfig> {
         let mut roots = rustls::RootCertStore::empty();
         roots
