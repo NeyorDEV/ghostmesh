@@ -1,10 +1,16 @@
 {
   "name": "ghostmesh-cli",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "description": "Decentralized P2P encrypted mesh overlay CLI built with Rust",
   "bin": {
     "ghostmesh": "bin/ghostmesh.js"
   },
+  "files": [
+    "bin/ghostmesh.js",
+    "bin/ghost-cli.exe",
+    "LICENSE-MIT",
+    "LICENSE-APACHE"
+  ],
   "scripts": {
     "bundle": "node ./scripts/copy-binary.js",
     "test": "node ./bin/ghostmesh.js --help"
@@ -17,7 +23,7 @@
     "encryption",
     "udp",
     "hole-punching",
-    "noise-protocol",
+    "nat-traversal",
     "rust"
   ],
   "author": "NeyorDEV <mylan.perrier@etu.uca.fr>",
@@ -30,6 +36,9 @@
     "url": "https://github.com/NeyorDEV/ghostmesh/issues"
   },
   "homepage": "https://github.com/NeyorDEV/ghostmesh#readme",
+  "os": [
+    "win32"
+  ],
   "engines": {
     "node": ">=16.0.0"
   }

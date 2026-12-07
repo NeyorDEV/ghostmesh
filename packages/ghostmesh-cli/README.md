@@ -2,13 +2,13 @@
 
 > Decentralized, zero-config, peer-to-peer encrypted mesh overlay CLI built with Rust.
 
-Connect your devices directly over UDP without relying on centralized relay servers. It uses modern end-to-end cryptography (Noise Protocol) and automated NAT traversal (UDP Hole Punching via public STUN) to establish resilient, low-latency tunnels across firewalls and dynamic IP addresses.
+Connect your devices directly over UDP, with an optional relay you host yourself when no direct route exists. It uses modern end-to-end cryptography (X25519 + ChaCha20-Poly1305) and automated NAT traversal (UDP Hole Punching via public STUN) to establish resilient, low-latency tunnels across firewalls and dynamic IP addresses.
 
 ---
 
 ## Quick Start via npx
 
-No Rust installation required:
+Windows only. No Rust installation required:
 
 ```bash
 # Generate node cryptographic identity
