@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.1
+
+- Desktop app: French / English switch (English by default). Some messages produced by the engine,
+  such as diagnostic hints, stay in English.
+- Documentation site and README available in French.
+- Site updated for the 0.3 features; outdated claims and download links fixed.
+- Build: allow the `ring` provider deprecated by newer rustls releases.
+- npm package `ghostmesh-cli`: current binary, Windows only.
+
 ## 0.3.0
 
 ### Relay (new crate `ghost-relay`)
