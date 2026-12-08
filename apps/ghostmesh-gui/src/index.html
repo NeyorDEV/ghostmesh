@@ -17,10 +17,11 @@
         <div class="logo-orb"></div>
         <div class="brand-text">
           <h1>GhostMesh</h1>
-          <span class="version-tag">v0.3.0 • P2P Overlay</span>
+          <span class="version-tag">v0.3.1 • P2P Overlay</span>
         </div>
       </div>
       <div class="header-status">
+        <button class="btn-theme" id="btn-lang" style="font-size: 11px; font-weight: 700;">FR</button>
         <button class="btn-theme" id="btn-theme" title="Switch light / dark theme" aria-label="Switch theme">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
         </button>
@@ -273,7 +274,7 @@
       <div class="modal modal-chat">
         <div class="modal-header">
           <div>
-            <h3 style="display: flex; align-items: center; gap: 8px;">GhostChat <span class="tag-e2e">[NOISE_XX ENCRYPTED]</span></h3>
+            <h3 style="display: flex; align-items: center; gap: 8px;">GhostChat <span class="tag-e2e">[END-TO-END ENCRYPTED]</span></h3>
             <span class="font-mono text-muted" id="chat-peer-id" style="font-size: 11px;">Node: ...</span>
           </div>
           <button class="modal-close" data-close="modal-chat">&times;</button>
@@ -328,6 +329,7 @@
     </div>
   </div>
 
+  <script src="i18n.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

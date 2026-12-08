@@ -473,7 +473,7 @@ async function updateKnownDevices() {
     knownCount.textContent = `${devices.length} saved`;
     knownTbody.innerHTML = devices.map(d => `
       <tr>
-        <td class="font-mono"><strong>${d.alias}</strong></td>
+        <td class="font-mono"><strong class="alias">${d.alias}</strong></td>
         <td class="font-mono text-truncate" style="max-width: 140px;">${d.node_id}</td>
         <td class="font-mono">${d.endpoint}</td>
         <td>
@@ -797,7 +797,7 @@ async function checkForUpdates() {
     if (res.ok) {
       const data = await res.json();
       const latestTag = data.tag_name || '';
-      const currentVer = 'v0.3.0';
+      const currentVer = 'v0.3.1';
       if (latestTag && latestTag !== currentVer && latestTag > currentVer) {
         updateTag.textContent = latestTag;
         updateAlert.style.display = 'flex';
