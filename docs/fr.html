@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Documentation GhostMesh | Réseau maillé P2P décentralisé</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Navigation Header -->
+  <header class="navbar">
+    <div class="nav-brand">
+      <div class="logo-icon"></div>
+      <span>GhostMesh</span>
+      <span style="font-size: 11px; padding: 2px 8px; border-radius: 9999px; background: rgba(6, 182, 212, 0.15); color: #06b6d4; font-weight: 600;">v0.3.1</span>
+    </div>
+    <nav class="nav-links">
+      <a href="index.html" lang="en" hreflang="en">English</a>
+      <a href="#quick-start">Démarrage rapide</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#downloads">Téléchargements</a>
+      <a href="#troubleshooting">Dépannage</a>
+      <a href="https://github.com/NeyorDEV/ghostmesh" target="_blank" class="btn-github">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+        GitHub
+      </a>
+    </nav>
+  </header>
+
+  <!-- Layout Container -->
+  <div class="layout">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-group">
+        <div class="sidebar-title">Pour commencer</div>
+        <ul class="sidebar-menu">
+          <li><a href="#overview" class="active">Présentation</a></li>
+          <li><a href="#quick-start">Démarrage rapide</a></li>
+          <li><a href="#downloads">Téléchargements (appli et CLI)</a></li>
+          <li><a href="#npm">Paquet npm / npx</a></li>
+        </ul>
+      </div>
+
+      <div class="sidebar-group">
+        <div class="sidebar-title">Architecture</div>
+        <ul class="sidebar-menu">
+          <li><a href="#architecture">Vue d'ensemble</a></li>
+          <li><a href="#wire-format">Format des paquets</a></li>
+          <li><a href="#cryptography">Chiffrement (Curve25519)</a></li>
+          <li><a href="#nat-traversal">Traversée NAT : STUN et UPnP</a></li>
+          <li><a href="#mesh-routing">Routage à plusieurs sauts</a></li>
+          <li><a href="#relay-fallback">Repli TCP et relais</a></li>
+          <li><a href="#virtual-tun">Carte virtuelle (Wintun)</a></li>
+        </ul>
+      </div>
+
+      <div class="sidebar-group">
+        <div class="sidebar-title">Référence et guides</div>
+        <ul class="sidebar-menu">
+          <li><a href="#gui-dashboard">Application de bureau</a></li>
+          <li><a href="#known-devices">Appareils connus et consentement</a></li>
+          <li><a href="#mesh-firewall">Pare-feu et autorisations</a></li>
+          <li><a href="#clipboard-sync">Presse-papiers partagé</a></li>
+          <li><a href="#exit-node">Passerelle Internet</a></li>
+          <li><a href="#ghostchat">GhostChat (messagerie chiffrée)</a></li>
+          <li><a href="#remote-desktop">Bureau à distance (RDP)</a></li>
+          <li><a href="#qr-pairing">Appairage par QR code</a></li>
+          <li><a href="#ghostdrop">GhostDrop (transfert de fichiers)</a></li>
+          <li><a href="#ghostsync">GhostSync (synchro de dossier)</a></li>
+          <li><a href="#autostart">Démarrage automatique</a></li>
+          <li><a href="#relay-server">Serveur relais et rencontre</a></li>
+          <li><a href="#access-control">Accès, révocation, expiration</a></li>
+          <li><a href="#names-https">Noms .ghost et HTTPS</a></li>
+          <li><a href="#service-mode">Service en arrière-plan</a></li>
+          <li><a href="#cli-reference">Commandes CLI</a></li>
+          <li><a href="#troubleshooting">Pare-feux et dépannage</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="content">
+      <!-- Hero -->
+      <section class="hero" id="overview">
+        <span class="hero-tag">VPN maillé décentralisé</span>
+        <h1>Documentation GhostMesh</h1>
+        <p>GhostMesh est un réseau maillé pair à pair chiffré, sans configuration, écrit en Rust avec Tauri v2. Il relie directement vos appareils en UDP à travers les box et les pare-feux, avec un relais facultatif que vous hébergez quand aucune route directe n'existe.</p>
+      </section>
+
+      <!-- Quick Start -->
+      <section class="doc-section" id="quick-start">
+        <h2>Démarrage rapide</h2>
+
+        <h3>Option A : lancement immédiat avec npx (sans installation)</h3>
+        <p>Lancez GhostMesh dans un terminal avec Node.js, sans installer Rust ni Cargo :</p>
+        <pre><code># Sur la machine A (hôte)
+npx ghostmesh-cli invite
+
+# Sur la machine B (invitée)
+npx ghostmesh-cli join &lt;ticket&gt;</code></pre>
+
+        <h3>Option B : compiler depuis les sources</h3>
+        <p>Clonez le dépôt et compilez avec Cargo :</p>
+        <pre><code>git clone https://github.com/NeyorDEV/ghostmesh.git
+cd ghostmesh
+cargo build --release
+
+# Lancer le CLI
+cargo run -p ghost-cli -- invite
+
+# Lancer l'application
+cargo run -p ghostmesh-gui</code></pre>
+      </section>
+
+      <!-- Downloads -->
+      <section class="doc-section" id="downloads">
+        <h2>Téléchargements</h2>
+        <p>Les exécutables pour Windows 64 bits sont disponibles dans les releases GitHub :</p>
+
+        <div class="download-grid">
+          <div class="download-card">
+            <div>
+              <h4>Application de bureau</h4>
+              <p>Exécutable Windows autonome avec tableau de bord, icône dans la zone de notification et diagnostic de connexion.</p>
+            </div>
+            <a href="https://github.com/NeyorDEV/ghostmesh/releases/latest/download/ghostmesh-gui.exe" class="btn-download">
+              Télécharger l'application (v0.3.1)
+            </a>
+          </div>
+
+          <div class="download-card">
+            <div>
+              <h4>Ligne de commande</h4>
+              <p>Interface légère pour les serveurs, les machines Windows sans écran et les scripts. Sous Linux et macOS, compilez depuis les sources.</p>
+            </div>
+            <a href="https://github.com/NeyorDEV/ghostmesh/releases/latest/download/ghostmesh-cli.exe" class="btn-download">
+              Télécharger le CLI (v0.3.1)
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- npm Package -->
+      <section class="doc-section" id="npm">
+        <h2>Paquet npm / npx</h2>
+        <p>Le paquet npm officiel <code>ghostmesh-cli</code> lance le CLI GhostMesh sur Windows 64 bits avec Node.js :</p>
+        <pre><code># Afficher la version
+npx ghostmesh-cli --version
+
+# Afficher l'aide
+npx ghostmesh-cli --help
+
+# Générer une nouvelle identité
+npx ghostmesh-cli keygen
+
+# Trouver votre adresse publique (STUN)
+npx ghostmesh-cli discover</code></pre>
+        <div class="callout">
+          <p><strong>Registre :</strong> publié sur npm sous le nom <a href="https://www.npmjs.com/package/ghostmesh-cli" target="_blank">ghostmesh-cli</a>.</p>
+        </div>
+      </section>
+
+      <!-- Core Architecture -->
+      <section class="doc-section" id="architecture">
+        <h2>Vue d'ensemble de l'architecture</h2>
+
+        <div class="callout">
+          <p><strong>Le direct d'abord :</strong> contrairement aux VPN classiques (où tout passe par un serveur central), les données vont de pair à pair quand c'est possible. Sinon, un relais facultatif que vous hébergez transmet des paquets qu'il ne peut pas lire.</p>
+        </div>
+
+        <h3 id="wire-format">1. Format binaire des paquets</h3>
+        <p>Chaque paquet UDP suit un format compact avec un en-tête fixe de 43 octets :</p>
+        <pre><code>[0..2]   Magic Bytes (0x47, 0x4D -> "GM")
+[2]      Packet Type (0x01: STUN_PROBE, 0x02: HANDSHAKE_INIT, 0x03: HANDSHAKE_RESP, 0x04: DATA, 0x05: KEEP_ALIVE, 0x06-0x08: PAIRING, 0x09: CHAT, 0x0A: CLIPBOARD,
+         0x0B: EXIT_NODE, 0x0C: REKEY, 0x0D: REKEY_ACK, 0x0E: REVOKE)
+[3..19]  Destination Node ID (16 bytes)
+[19..35] Source Node ID (16 bytes)
+[35..43] Sequence Number / Nonce (8 bytes Big-Endian)
+[43..]   Encrypted Payload + Poly1305 Authentication Tag (16 bytes)</code></pre>
+
+        <h3 id="cryptography">2. Chiffrement</h3>
+        <p>Chaque paquet de données est chiffré et authentifié de bout en bout :</p>
+        <ul>
+          <li><strong>Clés :</strong> identités Curve25519, renouvelées avec des clés éphémères toutes les 10 minutes ou tous les 1 Gio.</li>
+          <li><strong>Chiffrement :</strong> ChaCha20-Poly1305 authentifié (AEAD).</li>
+          <li><strong>Hachage :</strong> BLAKE2s pour la dérivation des clés.</li>
+        </ul>
+        <p>La clé privée est conservée dans le coffre du système d'exploitation.</p>
+
+        <h3 id="nat-traversal">3. Traversée NAT : STUN et UPnP</h3>
+        <p>Pour traverser les box et le NAT des opérateurs (CGNAT) :</p>
+        <ol>
+          <li>Les deux nœuds interrogent des serveurs STUN publics (<code>stun.l.google.com:19302</code>) pour connaître leur adresse IP et leur port publics.</li>
+          <li><strong>UPnP automatique :</strong> GhostMesh demande à la box d'ouvrir le port UDP <code>4242</code> (IGD), sans réglage manuel quand la box l'accepte.</li>
+          <li>À l'appairage, les nœuds s'envoient des sondes UDP synchronisées pour ouvrir un passage dans les pare-feux.</li>
+          <li>Un message toutes les 10 secondes maintient les ports ouverts.</li>
+        </ol>
+
+        <h3 id="mesh-routing">4. Routage à plusieurs sauts</h3>
+        <p>Les nœuds peuvent servir d'intermédiaires. Si A ne peut pas joindre C mais que tous deux sont reliés à B, B transmet les paquets chiffrés entre eux sans pouvoir les lire.</p>
+
+        <h3 id="relay-fallback">5. Repli TCP et relais</h3>
+        <p>Quand l'UDP est filtré, GhostMesh tente une liaison TCP directe (port <code>443</code> d'abord). Sans route directe, il peut passer par un relais que vous hébergez : voir le <a href="https://github.com/NeyorDEV/ghostmesh/blob/main/docs/SELF-HOSTING.md">guide d'auto-hébergement</a>. Aucun relais n'est configuré par défaut, et certains réseaux peuvent quand même bloquer la connexion.</p>
+
+        <h3 id="virtual-tun">6. Carte réseau virtuelle (Wintun)</h3>
+        <p>GhostMesh crée une interface réseau virtuelle (<code>ghost0</code>), avec Wintun sous Windows. Elle reçoit une adresse privée (<code>10.42.0.0/16</code>) : <code>ping</code>, SSH et transferts de fichiers fonctionnent comme sur un réseau local.</p>
+      </section>
+
+      <!-- Desktop GUI Dashboard -->
+      <section class="doc-section" id="gui-dashboard">
+        <h2>Application de bureau</h2>
+        <p>L'application propose un tableau de bord construit avec Tauri v2 et Rust :</p>
+        <ul>
+          <li><strong>État en direct :</strong> adresse virtuelle (<code>10.42.X.Y/16</code>), adresse publique et identifiant du nœud.</li>
+          <li><strong>Invitation en un clic :</strong> un ticket <code>gm1_...</code> contenant votre clé publique et votre adresse.</li>
+          <li><strong>Liaisons actives :</strong> adresses des pairs et état de chaque connexion.</li>
+          <li><strong>Zone de notification :</strong> la fenêtre se ferme et l'application continue en arrière-plan.</li>
+        </ul>
+      </section>
+
+      <!-- Known Devices & Consent Flow -->
+      <section class="doc-section" id="known-devices">
+        <h2>Appareils connus et appairage avec consentement</h2>
+        <p>GhostMesh mémorise les appareils et demande un accord explicite. Plus besoin d'échanger un nouveau ticket avec les appareils habituels :</p>
+
+        <div class="callout">
+          <p><strong>Votre accord :</strong> une demande de connexion envoyée depuis la liste des appareils connus doit être acceptée. Pour bloquer définitivement un appareil, révoquez-le.</p>
+        </div>
+
+        <h3>Fonctionnement</h3>
+        <ol>
+          <li><strong>Mémoire automatique :</strong> quand un pair se connecte avec un ticket, son identifiant et sa dernière adresse sont enregistrés dans votre configuration locale (<code>AppData/Roaming/GhostMesh/config.json</code>).</li>
+          <li><strong>Demande :</strong> dans <em>Appareils connus</em>, le bouton <strong>Connecter</strong> envoie un paquet <code>PairRequest</code>.</li>
+          <li><strong>Bannière de consentement :</strong> l'autre machine affiche votre identifiant avec deux choix :
+            <ul>
+              <li><strong>Accepter :</strong> le tunnel chiffré est établi.</li>
+              <li><strong>Refuser :</strong> aucune session n'est créée.</li>
+            </ul>
+          </li>
+          <li><strong>Oublier :</strong> le bouton <strong>Oublier</strong> retire l'appareil de la liste.</li>
+        </ol>
+      </section>
+
+      <!-- Mesh Firewall & Granular Permissions -->
+      <section class="doc-section" id="mesh-firewall">
+        <h2>Pare-feu et autorisations par appareil</h2>
+        <p>Vous autorisez ou bloquez des fonctions pour chaque machine enregistrée :</p>
+        <ul>
+          <li><strong>RDP :</strong> autoriser ou non le bureau à distance.</li>
+          <li><strong>Fichiers :</strong> accepter ou non les transferts GhostDrop.</li>
+          <li><strong>Session temporaire :</strong> l'autorisation est retirée à la déconnexion.</li>
+        </ul>
+      </section>
+
+      <!-- Clipboard Sync -->
+      <section class="doc-section" id="clipboard-sync">
+        <h2>Presse-papiers partagé</h2>
+        <p>Partagez du texte, du code et des liens entre vos machines sans passer par un service tiers :</p>
+        <ul>
+          <li><strong>Envoi en un clic :</strong> le bouton <strong>Copier</strong> envoie votre presse-papiers au pair.</li>
+          <li><strong>Mode automatique :</strong> dans les préférences, <strong>Presse-papiers partagé</strong> écrit automatiquement le texte reçu dans le presse-papiers.</li>
+          <li><strong>Chiffré :</strong> les données passent dans des paquets <code>0x0A</code>, chiffrés de bout en bout.</li>
+        </ul>
+      </section>
+
+      <!-- Exit Node Gateway (Internet Sharing) -->
+      <section class="doc-section" id="exit-node">
+        <h2>Passerelle Internet (Exit Node)</h2>
+        <p>Faites passer votre trafic Internet IPv4 par un autre nœud GhostMesh (comme les « exit nodes » de Tailscale) :</p>
+
+        <div class="callout">
+          <p><strong>Wi-Fi public :</strong> depuis un hôtel ou un aéroport, vous pouvez naviguer à travers la connexion de votre PC à la maison.</p>
+        </div>
+
+        <h3>Fonctionnement</h3>
+        <ul>
+          <li><strong>Sur la machine passerelle :</strong> cochez <em>Passerelle Internet : autoriser les pairs à faire passer leur connexion Internet par ce PC</em> dans les préférences.</li>
+          <li><strong>Sur le client :</strong> cliquez sur <strong>Passerelle</strong>. GhostMesh ajoute deux routes <code>/1</code> (<code>0.0.0.0/1</code> et <code>128.0.0.0/1</code>) vers l'adresse virtuelle (<code>10.42.X.Y</code>).</li>
+          <li><strong>Désactivation :</strong> le bouton <strong>Passerelle : ON</strong> retire les routes et rétablit la connexion directe.</li>
+        </ul>
+      </section>
+
+      <!-- GhostChat Encrypted Messaging -->
+      <section class="doc-section" id="ghostchat">
+        <h2>GhostChat - messagerie P2P chiffrée de bout en bout</h2>
+        <p>GhostChat est une messagerie légère intégrée à GhostMesh :</p>
+        <ul>
+          <li><strong>Authentifiée :</strong> chaque message (<code>0x09</code>) est chiffré avec ChaCha20-Poly1305.</li>
+          <li><strong>Rien sur le disque :</strong> les messages restent en mémoire pendant la session.</li>
+          <li><strong>Un clic :</strong> le bouton <strong>Chat</strong> d'une liaison active ouvre la conversation.</li>
+        </ul>
+      </section>
+
+      <!-- Windows Remote Desktop (RDP) -->
+      <section class="doc-section" id="remote-desktop">
+        <h2>Bureau à distance Windows (RDP)</h2>
+        <p>Prenez le contrôle de vos ordinateurs distants sans logiciel tiers. GhostMesh utilise le Bureau à distance de Windows (<code>mstsc.exe</code>) à travers le réseau chiffré :</p>
+
+        <div class="callout">
+          <p><strong>Aucun logiciel tiers :</strong> Windows fournit le client et le serveur. GhostMesh apporte le tunnel qui les relie à travers Internet. Le serveur Bureau à distance n'existe pas sur Windows Famille.</p>
+        </div>
+
+        <h3>Lancement depuis le tableau de bord</h3>
+        <p>Chaque pair connecté a un bouton <strong>RDP</strong> qui lance <code>mstsc.exe /v:10.42.X.Y</code> vers son adresse virtuelle.</p>
+
+        <h3>Prérequis sur la machine distante</h3>
+        <p>Pour accepter les connexions Bureau à distance :</p>
+        <ol>
+          <li>Ouvrez <strong>Paramètres</strong> > <strong>Système</strong> > <strong>Bureau à distance</strong>.</li>
+          <li>Activez <strong>Bureau à distance</strong>.</li>
+          <li>Le compte Windows distant doit avoir un mot de passe. Saisissez ses identifiants quand <code>mstsc</code> les demande.</li>
+        </ol>
+      </section>
+
+      <!-- QR Code Pairing -->
+      <section class="doc-section" id="qr-pairing">
+        <h2>Appairage par QR code</h2>
+        <p>La fenêtre d'invitation affiche un QR code contenant le ticket, pour éviter de recopier une longue chaîne. Il n'existe pas encore d'application mobile GhostMesh.</p>
+      </section>
+
+      <!-- GhostDrop File Transfer -->
+      <section class="doc-section" id="ghostdrop">
+        <h2>GhostDrop - transfert de fichiers P2P avec reprise et dossiers</h2>
+        <p>GhostDrop envoie des fichiers directement d'un pair à l'autre à travers Internet, sans stockage en ligne :</p>
+
+        <div class="callout">
+          <p><strong>Tout intégré :</strong> pas de partage Windows à configurer ni d'outil à installer. GhostDrop est dans l'application et le CLI.</p>
+        </div>
+
+        <h3>Fonctions principales</h3>
+        <ul>
+          <li><strong>Reprise :</strong> après une coupure, le transfert repart où il s'était arrêté.</li>
+          <li><strong>Dossiers :</strong> un dossier est compressé à la volée puis envoyé.</li>
+          <li><strong>Flux rapide :</strong> blocs de 128 Ko sur le port TCP <code>4243</code>, avec débit et progression en direct.</li>
+        </ul>
+
+        <h3>Fonctionnement</h3>
+        <ol>
+          <li><strong>Choisissez un pair</strong> parmi les pairs connectés.</li>
+          <li><strong>Choisissez un fichier ou un dossier</strong> par glisser-déposer ou Parcourir, <strong>sans limite de taille</strong>.</li>
+          <li><strong>Envoyez :</strong> les blocs partent directement vers le destinataire sur le port <code>4243</code>.</li>
+          <li><strong>Réception :</strong> les fichiers sont enregistrés dans <code>Downloads/GhostMesh-Transfers/</code>.</li>
+        </ol>
+      </section>
+
+      <!-- System Preferences & Windows Autostart -->
+      <section class="doc-section" id="autostart">
+        <h2>Démarrage automatique et zone de notification</h2>
+        <p>Gardez votre machine joignable après un redémarrage, sans lancer l'application à la main :</p>
+        <ul>
+          <li><strong>Une case à cocher :</strong> dans les préférences, elle configure la clé de registre Run de Windows.</li>
+          <li><strong>En arrière-plan :</strong> GhostMesh démarre avec l'option <code>--silent</code>, sans fenêtre, dans la zone de notification.</li>
+        </ul>
+      </section>
+
+      <!-- GhostSync Continuous Folder Sync -->
+      <section class="doc-section" id="ghostsync">
+        <h2>GhostSync - synchronisation continue de dossier</h2>
+        <p>GhostSync synchronise un dossier, à la manière de Syncthing, directement dans GhostMesh :</p>
+        <ul>
+          <li><strong>Sans configuration :</strong> choisissez un dossier à surveiller.</li>
+          <li><strong>Détection des changements :</strong> GhostSync compare régulièrement la liste des fichiers.</li>
+          <li><strong>Synchronisation :</strong> les modifications sont envoyées aux pairs connectés.</li>
+        </ul>
+      </section>
+
+      <!-- Ajouté en 0.3 -->
+      <section class="doc-section" id="relay-server">
+        <h2>Votre serveur de relais et de rencontre</h2>
+        <p><code>ghost-relay</code> tourne sur une machine joignable depuis Internet. Il transmet les paquets chiffrés quand aucune route directe n'existe, et permet aux appareils appairés de se retrouver après un changement d'adresse. Il ne peut pas lire votre trafic, mais il voit qui parle à qui. Aucun serveur n'est configuré par défaut. Voir le <a href="https://github.com/NeyorDEV/ghostmesh/blob/main/docs/SELF-HOSTING.md">guide d'auto-hébergement</a> (en anglais).</p>
+      </section>
+
+      <section class="doc-section" id="access-control">
+        <h2>Profils d'accès, révocation et expiration</h2>
+        <ul>
+          <li><strong>Profils :</strong> <code>full</code> (par défaut), <code>phone</code> (seulement les ports indiqués), <code>web</code>, <code>rdp</code>, <code>blocked</code>. Les profils restreints refusent tout le reste.</li>
+          <li><strong>Révocation :</strong> l'appareil révoqué est bloqué, et les autres appareils connectés à ce moment-là sont prévenus. Un appareil hors ligne n'est pas prévenu plus tard.</li>
+          <li><strong>Expiration :</strong> un appareil peut être accepté pour un nombre d'heures limité.</li>
+        </ul>
+        <p>Voir le <a href="https://github.com/NeyorDEV/ghostmesh/blob/main/SECURITY.md">modèle de sécurité</a> (en anglais).</p>
+      </section>
+
+      <section class="doc-section" id="names-https">
+        <h2>Noms .ghost et HTTPS</h2>
+        <p>Joignez une machine par <code>nom.ghost</code> et servez un port web local avec un certificat valide, pour que le navigateur autorise le micro. L'autorité de certification locale est limitée à <code>.ghost</code> et doit être installée sur chaque appareil qui ouvre la page. Voir le <a href="https://github.com/NeyorDEV/ghostmesh/blob/main/docs/HTTPS-NAMES.md">guide des noms et HTTPS</a> (en anglais).</p>
+      </section>
+
+      <section class="doc-section" id="service-mode">
+        <h2>Service en arrière-plan</h2>
+        <p><code>ghostmesh service install</code> crée une unité systemd, une tâche launchd ou une tâche Windows à l'ouverture de session. Il n'existe pas encore d'application mobile.</p>
+      </section>
+
+      <!-- CLI Reference -->
+      <section class="doc-section" id="cli-reference">
+        <h2>Commandes CLI</h2>
+        <pre><code>ghostmesh keygen                    # Générer une paire de clés
+ghostmesh discover                  # Trouver l'adresse publique via STUN
+ghostmesh invite [--port 4242] [--ip 10.42.0.1] # Créer un ticket et attendre le pair
+ghostmesh join &lt;ticket&gt; [--ip 10.42.0.2]       # Rejoindre un pair
+ghostmesh send &lt;target&gt; &lt;file&gt;      # Envoyer un fichier avec GhostDrop
+ghostmesh receive [--dir &lt;path&gt;]    # Recevoir des fichiers
+ghostmesh up [--port 4242] [--ip 10.42.0.1]    # Lancer le nœud
+ghostmesh status                    # Type de NAT, adresses, relais, pairs
+ghostmesh relay add &lt;hôte:port#clé&gt;   # Utiliser votre relais (aussi : remove, list)
+ghostmesh rendezvous add &lt;hôte:port&gt;  # Retrouver un appareil qui a changé d'adresse
+ghostmesh stun add &lt;hôte:port&gt;        # Utiliser d'autres serveurs STUN
+ghostmesh devices                   # Appareils appairés et leur état
+ghostmesh access &lt;nœud&gt; phone --ports 8765,5173  # Limiter ce qu'un appareil peut joindre
+ghostmesh revoke &lt;nœud&gt;             # Bloquer un appareil
+ghostmesh expire &lt;nœud&gt; &lt;heures&gt;    # Donner une durée de vie à un appareil
+ghostmesh serve 5173                # https://&lt;nom&gt;.ghost devant un port local
+ghostmesh ca path                   # Certificat à installer sur vos appareils
+ghostmesh dns run|install|uninstall # Résoudre les noms .ghost
+ghostmesh service install           # Démarrer le nœud automatiquement</code></pre>
+      </section>
+
+      <!-- Firewalls & Troubleshooting -->
+      <section class="doc-section" id="troubleshooting">
+        <h2>Pare-feux et dépannage</h2>
+        <p>Les connexions directes reposent sur l'UDP. Si vos nœuds ne se connectent pas, voici les cas courants :</p>
+
+        <div class="callout" style="border-left-color: #f59e0b; background: rgba(245, 158, 11, 0.08);">
+          <p><strong>Pare-feu d'entreprise (<code>0.0.0.0:4242</code>) :</strong> si votre nœud affiche <code>0.0.0.0:4242</code>, le réseau bloque l'UDP sortant ou STUN.</p>
+        </div>
+
+        <h3>1. Relier la maison et le travail</h3>
+        <ul>
+          <li><strong>Réseau du travail ou de l'université :</strong> beaucoup bloquent l'UDP. Pour tester, utilisez le partage de connexion 4G/5G.</li>
+          <li><strong>Box à la maison :</strong> les box (Freebox, Livebox, SFR, Bouygues) bloquent l'UDP entrant inattendu. Redirigez le port UDP <code>4242</code> vers l'IP locale du PC (interface de la box, <code>192.168.1.1</code>).</li>
+        </ul>
+
+        <h3>2. Types de NAT et NAT symétrique</h3>
+        <p>Le perçage UDP fonctionne avec les NAT « cone ». Avec un <strong>NAT symétrique</strong> (fréquent en entreprise), le port externe change pour chaque destination : il faut alors votre propre relais (<code>ghostmesh relay add</code>) ou une redirection de port.</p>
+      </section>
+    </main>
+  </div>
+
+  <!-- JavaScript: Sidebar active link spy & smooth scroll handler -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const menuLinks = document.querySelectorAll('.sidebar-menu a');
+      const sections = document.querySelectorAll('.content section[id], .content h3[id]');
+
+      // Click handler
+      menuLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+          menuLinks.forEach(l => l.classList.remove('active'));
+          link.classList.add('active');
+        });
+      });
+
+      // Scroll spy using IntersectionObserver
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const id = entry.target.getAttribute('id');
+            const targetLink = document.querySelector(`.sidebar-menu a[href="#${id}"]`);
+            if (targetLink) {
+              menuLinks.forEach(l => l.classList.remove('active'));
+              targetLink.classList.add('active');
+            }
+          }
+        });
+      }, {
+        rootMargin: '-20% 0px -70% 0px'
+      });
+
+      sections.forEach(sec => observer.observe(sec));
+    });
+  </script>
+</body>
+</html>

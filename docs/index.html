@@ -16,9 +16,10 @@
     <div class="nav-brand">
       <div class="logo-icon"></div>
       <span>GhostMesh</span>
-      <span style="font-size: 11px; padding: 2px 8px; border-radius: 9999px; background: rgba(6, 182, 212, 0.15); color: #06b6d4; font-weight: 600;">v0.1.2</span>
+      <span style="font-size: 11px; padding: 2px 8px; border-radius: 9999px; background: rgba(6, 182, 212, 0.15); color: #06b6d4; font-weight: 600;">v0.3.1</span>
     </div>
     <nav class="nav-links">
+      <a href="fr.html" lang="fr" hreflang="fr">Français</a>
       <a href="#quick-start">Quick Start</a>
       <a href="#architecture">Architecture</a>
       <a href="#downloads">Downloads</a>
@@ -49,10 +50,10 @@
         <ul class="sidebar-menu">
           <li><a href="#architecture">Architecture Overview</a></li>
           <li><a href="#wire-format">Wire Format & Protocols</a></li>
-          <li><a href="#cryptography">Noise Protocol (Curve25519)</a></li>
+          <li><a href="#cryptography">Cryptography (Curve25519)</a></li>
           <li><a href="#nat-traversal">STUN & UPnP Traversal</a></li>
           <li><a href="#mesh-routing">Multi-Hop Mesh Routing</a></li>
-          <li><a href="#relay-fallback">HTTPS / TCP Relay Fallback</a></li>
+          <li><a href="#relay-fallback">TCP & Relay Fallback</a></li>
           <li><a href="#virtual-tun">Virtual Adapter (Wintun)</a></li>
         </ul>
       </div>
@@ -63,7 +64,7 @@
           <li><a href="#gui-dashboard">Desktop Dashboard (GUI)</a></li>
           <li><a href="#known-devices">Known Devices & Consent Flow</a></li>
           <li><a href="#mesh-firewall">Mesh Firewall & Permissions</a></li>
-          <li><a href="#clipboard-sync">Clipboard Sync (Presse-Papier)</a></li>
+          <li><a href="#clipboard-sync">Clipboard Sync</a></li>
           <li><a href="#exit-node">Exit Node Gateway (Internet Sharing)</a></li>
           <li><a href="#ghostchat">GhostChat (Encrypted Messaging)</a></li>
           <li><a href="#remote-desktop">Windows Remote Desktop (RDP)</a></li>
@@ -71,6 +72,10 @@
           <li><a href="#ghostdrop">GhostDrop (P2P File Transfer)</a></li>
           <li><a href="#ghostsync">GhostSync (Folder Sync)</a></li>
           <li><a href="#autostart">Windows Autostart & Systray</a></li>
+          <li><a href="#relay-server">Relay & Rendezvous Server</a></li>
+          <li><a href="#access-control">Access, Revocation & Expiry</a></li>
+          <li><a href="#names-https">.ghost Names & HTTPS</a></li>
+          <li><a href="#service-mode">Background Service</a></li>
           <li><a href="#cli-reference">CLI Reference</a></li>
           <li><a href="#troubleshooting">Firewalls & Troubleshooting</a></li>
         </ul>
@@ -83,7 +88,7 @@
       <section class="hero" id="overview">
         <span class="hero-tag">Decentralized Mesh VPN</span>
         <h1>GhostMesh Documentation</h1>
-        <p>GhostMesh is a zero-configuration, peer-to-peer encrypted mesh overlay network built with Rust and Tauri v2. It connects your devices directly over UDP across domestic NATs and firewalls without relying on any centralized data relay servers.</p>
+        <p>GhostMesh is a zero-configuration, peer-to-peer encrypted mesh overlay network built with Rust and Tauri v2. It connects your devices directly over UDP across domestic NATs and firewalls with an optional relay that you host yourself when no direct route exists.</p>
       </section>
 
       <!-- Quick Start -->
@@ -120,20 +125,20 @@ cargo run -p ghostmesh-gui</code></pre>
           <div class="download-card">
             <div>
               <h4>Desktop GUI Dashboard</h4>
-              <p>Standalone Windows executable with dark glassmorphism dashboard, system tray companion, and real-time latency monitor.</p>
+              <p>Standalone Windows executable with dark glassmorphism dashboard, system tray companion, and connection diagnostics.</p>
             </div>
-            <a href="https://github.com/NeyorDEV/ghostmesh/releases/download/v0.2.3/ghostmesh-desktop-v0.2.3-windows-x64.zip" class="btn-download">
-              Download Desktop GUI (v0.2.3)
+            <a href="https://github.com/NeyorDEV/ghostmesh/releases/latest/download/ghostmesh-gui.exe" class="btn-download">
+              Download Desktop GUI (v0.3.1)
             </a>
           </div>
 
           <div class="download-card">
             <div>
               <h4>CLI Binary</h4>
-              <p>Lightweight command-line interface for servers, headless Linux/Windows machines, and automation.</p>
+              <p>Lightweight command-line interface for servers, headless Windows machines, and automation. Build from source on Linux and macOS.</p>
             </div>
-            <a href="https://github.com/NeyorDEV/ghostmesh/releases/download/v0.2.3/ghostmesh-cli-v0.2.3-windows-x64.zip" class="btn-download">
-              Download CLI Binary (v0.2.3)
+            <a href="https://github.com/NeyorDEV/ghostmesh/releases/latest/download/ghostmesh-cli.exe" class="btn-download">
+              Download CLI Binary (v0.3.1)
             </a>
           </div>
         </div>
@@ -142,7 +147,7 @@ cargo run -p ghostmesh-gui</code></pre>
       <!-- npm Package -->
       <section class="doc-section" id="npm">
         <h2>npm / npx Package</h2>
-        <p>The official npm package <code>ghostmesh-cli</code> provides an instant cross-platform wrapper to execute GhostMesh commands anywhere Node.js is installed:</p>
+        <p>The official npm package <code>ghostmesh-cli</code> runs the GhostMesh command line on 64-bit Windows with Node.js:</p>
         <pre><code># Check version
 npx ghostmesh-cli --version
 
@@ -155,7 +160,7 @@ npx ghostmesh-cli keygen
 # Discover your public STUN endpoint
 npx ghostmesh-cli discover</code></pre>
         <div class="callout">
-          <p><strong>Package Registry:</strong> Published on npm as <a href="https://www.npmjs.com/package/ghostmesh-cli" target="_blank">ghostmesh-cli</a> under the <code>@neyordev</code> namespace.</p>
+          <p><strong>Package Registry:</strong> Published on npm as <a href="https://www.npmjs.com/package/ghostmesh-cli" target="_blank">ghostmesh-cli</a>.</p>
         </div>
       </section>
 
@@ -164,25 +169,27 @@ npx ghostmesh-cli discover</code></pre>
         <h2>Architecture Overview</h2>
 
         <div class="callout">
-          <p><strong>Zero Central Relay Principle:</strong> Unlike traditional VPNs (where all traffic flows through a single centralized server bottleneck), GhostMesh only uses public STUN servers for discovery. All actual data frames travel directly point-to-point.</p>
+          <p><strong>Direct first:</strong> Unlike traditional VPNs (where all traffic flows through one central server), data travels point to point whenever possible. When it cannot, an optional relay that you host forwards packets it cannot read.</p>
         </div>
 
         <h3 id="wire-format">1. Binary Wire Format</h3>
         <p>Every UDP packet in GhostMesh follows a compact binary layout with a fixed 43-byte header:</p>
         <pre><code>[0..2]   Magic Bytes (0x47, 0x4D -> "GM")
-[2]      Packet Type (0x01: STUN_PROBE, 0x02: HANDSHAKE_INIT, 0x03: HANDSHAKE_RESP, 0x04: DATA, 0x05: KEEP_ALIVE)
+[2]      Packet Type (0x01: STUN_PROBE, 0x02: HANDSHAKE_INIT, 0x03: HANDSHAKE_RESP, 0x04: DATA, 0x05: KEEP_ALIVE, 0x06-0x08: PAIRING, 0x09: CHAT, 0x0A: CLIPBOARD,
+         0x0B: EXIT_NODE, 0x0C: REKEY, 0x0D: REKEY_ACK, 0x0E: REVOKE)
 [3..19]  Destination Node ID (16 bytes)
 [19..35] Source Node ID (16 bytes)
 [35..43] Sequence Number / Nonce (8 bytes Big-Endian)
 [43..]   Encrypted Payload + Poly1305 Authentication Tag (16 bytes)</code></pre>
 
-        <h3 id="cryptography">2. Noise Protocol Cryptography</h3>
-        <p>Security is enforced via mutual authentication using the <code>Noise_XX_25519_ChaChaPoly_BLAKE2s</code> pattern:</p>
+        <h3 id="cryptography">2. Cryptography</h3>
+        <p>Every data packet is encrypted and authenticated end to end:</p>
         <ul>
-          <li><strong>Key Exchange:</strong> Ephemeral & static Curve25519 keypairs.</li>
-          <li><strong>Cipher:</strong> ChaCha20-Poly1305 authenticated symmetric encryption (AEAD).</li>
-          <li><strong>Hash:</strong> BLAKE2s for transcript authentication and key derivation.</li>
+          <li><strong>Keys:</strong> Curve25519 identities, renewed with ephemeral keys every 10 minutes or 1 GiB.</li>
+          <li><strong>Cipher:</strong> ChaCha20-Poly1305 authenticated encryption (AEAD).</li>
+          <li><strong>Hash:</strong> BLAKE2s for key derivation.</li>
         </ul>
+        <p>The private key is stored in the operating system vault.</p>
 
         <h3 id="nat-traversal">3. STUN & Automated UPnP Traversal</h3>
         <p>To bypass domestic routers and Carrier-Grade NAT (CGNAT):</p>
@@ -196,8 +203,8 @@ npx ghostmesh-cli discover</code></pre>
         <h3 id="mesh-routing">4. Multi-Hop Mesh Routing</h3>
         <p>GhostMesh nodes act as autonomous transit routers. If Node A cannot directly reach Node C due to an asymmetric firewall, but both A and C have an active link with Node B, Node B seamlessly and securely forwards end-to-end encrypted packets between A and C without being able to decrypt the payload.</p>
 
-        <h3 id="relay-fallback">5. HTTPS / TCP Fallback Relay</h3>
-        <p>When operating inside enterprise or university networks that strictly filter all outbound UDP traffic, GhostMesh automatically activates its fallback relay tunnel over standard HTTPS port <code>443</code>, ensuring 100% connectivity even through the most restrictive firewalls.</p>
+        <h3 id="relay-fallback">5. TCP & Relay Fallback</h3>
+        <p>When UDP is filtered, GhostMesh tries a direct TCP link (port <code>443</code> first). If no direct route exists, it can use a relay that you host: see the <a href="https://github.com/NeyorDEV/ghostmesh/blob/main/docs/SELF-HOSTING.md">self-hosting guide</a>. No relay is configured by default, and some networks may still block the connection.</p>
 
         <h3 id="virtual-tun">6. Virtual Network Adapter (Wintun)</h3>
         <p>GhostMesh instantiates a virtual Layer 3 network interface (<code>ghost0</code>) powered by Wintun on Windows. It assigns an IP address in the private mesh subnet (<code>10.42.0.0/16</code>), allowing system tools like <code>ping</code>, SSH, and file transfers to traverse the P2P mesh as if connected over a local LAN.</p>
@@ -210,7 +217,7 @@ npx ghostmesh-cli discover</code></pre>
         <ul>
           <li><strong>Live Status Indicators:</strong> Real-time display of local virtual IP (<code>10.42.X.Y/16</code>), public STUN endpoint, and cryptographic Node ID.</li>
           <li><strong>One-Click Invite Generator:</strong> Create encrypted base64 <code>gm1_...</code> invitation tickets containing your Curve25519 public key and reflexive UDP endpoint.</li>
-          <li><strong>Active Mesh Links Table:</strong> View active peer endpoints, real-time RTT round-trip latency, and connection states (Connected / Disconnected).</li>
+          <li><strong>Active Mesh Links Table:</strong> View active peer endpoints and connection states.</li>
           <li><strong>System Tray Minimization:</strong> Closes cleanly to the Windows system tray and runs silently in the background without terminal prompts.</li>
         </ul>
       </section>
@@ -226,7 +233,7 @@ npx ghostmesh-cli discover</code></pre>
 
         <h3>How Consent Pairing Works</h3>
         <ol>
-          <li><strong>Automatic Memory:</strong> Whenever a peer connects via an invitation ticket, their Curve25519 public key, Node ID, and last known endpoint are securely saved to your local encrypted config (<code>AppData/Roaming/GhostMesh/config.json</code>).</li>
+          <li><strong>Automatic Memory:</strong> Whenever a peer connects via an invitation ticket, their Curve25519 public key, Node ID, and last known endpoint are securely saved to your local config (<code>AppData/Roaming/GhostMesh/config.json</code>).</li>
           <li><strong>Request Connection:</strong> In the <em>Known Devices</em> panel, clicking <strong>Connect</strong> sends a signed <code>PairRequest</code> packet over the mesh.</li>
           <li><strong>Incoming Consent Banner:</strong> An alert banner appears instantly on the target peer's screen displaying your Node ID with two options:
             <ul>
@@ -249,20 +256,20 @@ npx ghostmesh-cli discover</code></pre>
         </ul>
       </section>
 
-      <!-- Clipboard Sync (Presse-Papier Partagé) -->
+      <!-- Clipboard Sync -->
       <section class="doc-section" id="clipboard-sync">
-        <h2>Presse-Papier Partagé (Clipboard Sync)</h2>
+        <h2>Shared Clipboard (Clipboard Sync)</h2>
         <p>Seamlessly share copied text, code snippets, tokens, and URLs across machines without email or third-party web chats:</p>
         <ul>
           <li><strong>1-Click Send:</strong> In the active peers table, clicking <strong>Clip</strong> immediately pushes the contents of your local Windows clipboard to that peer.</li>
           <li><strong>Auto-Sync Mode:</strong> Under <em>System Preferences</em>, toggling <strong>Clipboard Sync</strong> will automatically write incoming clipboard packets directly into the target machine's Windows clipboard with a discreet confirmation toast.</li>
-          <li><strong>Noise Encrypted:</strong> All clipboard data travels through packet type <code>0x0A</code>, authenticated and encrypted end-to-end.</li>
+          <li><strong>Encrypted:</strong> All clipboard data travels through packet type <code>0x0A</code>, authenticated and encrypted end-to-end.</li>
         </ul>
       </section>
 
       <!-- Exit Node Gateway (Internet Sharing) -->
       <section class="doc-section" id="exit-node">
-        <h2>Passerelle Internet (Exit Node Gateway)</h2>
+        <h2>Exit Node Gateway (Internet Sharing)</h2>
         <p>Route all non-mesh IPv4 Internet traffic through a designated remote GhostMesh node (similar to Tailscale Exit Nodes):</p>
 
         <div class="callout">
@@ -282,7 +289,7 @@ npx ghostmesh-cli discover</code></pre>
         <h2>GhostChat - End-to-End Encrypted P2P Messaging</h2>
         <p>GhostChat is a lightweight, zero-footprint instant messaging engine built right into GhostMesh:</p>
         <ul>
-          <li><strong>Noise Protocol Authenticated:</strong> Every message packet (<code>0x09</code>) is encrypted point-to-point with ChaCha20-Poly1305.</li>
+          <li><strong>Authenticated:</strong> Every message packet (<code>0x09</code>) is encrypted point-to-point with ChaCha20-Poly1305.</li>
           <li><strong>Zero Disk Storage:</strong> Messages exist strictly in RAM during the active session. No central servers or databases log your exchanges.</li>
           <li><strong>Quick 1-Click Launch:</strong> Click the <strong>Chat</strong> button on any active link to immediately share notes, URLs, or credentials.</li>
         </ul>
@@ -361,6 +368,32 @@ npx ghostmesh-cli discover</code></pre>
         </ul>
       </section>
 
+      <!-- Added in 0.3 -->
+      <section class="doc-section" id="relay-server">
+        <h2>Your Own Relay and Rendezvous Server</h2>
+        <p><code>ghost-relay</code> runs on a machine reachable from the Internet. It forwards encrypted packets when no direct route exists, and lets paired devices find each other after an address change. It cannot read your traffic, but it does see who talks to whom. No server is configured by default. See the <a href="https://github.com/NeyorDEV/ghostmesh/blob/main/docs/SELF-HOSTING.md">self-hosting guide</a>.</p>
+      </section>
+
+      <section class="doc-section" id="access-control">
+        <h2>Access Profiles, Revocation and Expiry</h2>
+        <ul>
+          <li><strong>Profiles:</strong> <code>full</code> (default), <code>phone</code> (only the ports you list), <code>web</code>, <code>rdp</code>, <code>blocked</code>. Restricted profiles deny everything else.</li>
+          <li><strong>Revocation:</strong> a revoked device is blocked, and the other devices connected at that moment are told. A device that is offline is not told later.</li>
+          <li><strong>Expiry:</strong> a device can be accepted for a limited number of hours.</li>
+        </ul>
+        <p>See the <a href="https://github.com/NeyorDEV/ghostmesh/blob/main/SECURITY.md">security model</a>.</p>
+      </section>
+
+      <section class="doc-section" id="names-https">
+        <h2>.ghost Names and HTTPS</h2>
+        <p>Reach a machine as <code>name.ghost</code> and serve a local web port with a valid certificate, so that browsers allow the microphone. The local certificate authority is limited to <code>.ghost</code> and must be installed on each device that opens the page. See the <a href="https://github.com/NeyorDEV/ghostmesh/blob/main/docs/HTTPS-NAMES.md">names and HTTPS guide</a>.</p>
+      </section>
+
+      <section class="doc-section" id="service-mode">
+        <h2>Background Service</h2>
+        <p><code>ghostmesh service install</code> creates a systemd unit, a launchd job or a Windows logon task. There is no mobile app yet.</p>
+      </section>
+
       <!-- CLI Reference -->
       <section class="doc-section" id="cli-reference">
         <h2>CLI Reference</h2>
@@ -370,7 +403,19 @@ ghostmesh invite [--port 4242] [--ip 10.42.0.1] # Generate ticket and wait for p
 ghostmesh join &lt;ticket&gt; [--ip 10.42.0.2]       # Join peer and negotiate UDP hole-punching
 ghostmesh send &lt;target&gt; &lt;file&gt;      # Send file via GhostDrop P2P high-speed streaming
 ghostmesh receive [--dir &lt;path&gt;]    # Receive files via GhostDrop listener daemon
-ghostmesh up [--port 4242] [--ip 10.42.0.1]    # Run standalone background node</code></pre>
+ghostmesh up [--port 4242] [--ip 10.42.0.1]    # Run standalone background node
+ghostmesh status                    # NAT type, candidate addresses, relay, peers
+ghostmesh relay add &lt;host:port#key&gt;   # Use your own relay (also: remove, list)
+ghostmesh rendezvous add &lt;host:port&gt;  # Find paired devices after an address change
+ghostmesh stun add &lt;host:port&gt;        # Use other STUN servers
+ghostmesh devices                   # Paired devices and their status
+ghostmesh access &lt;node&gt; phone --ports 8765,5173  # Limit what a device may reach
+ghostmesh revoke &lt;node&gt;             # Block a device
+ghostmesh expire &lt;node&gt; &lt;hours&gt;     # Give a device a lifetime
+ghostmesh serve 5173                # https://&lt;name&gt;.ghost in front of a local port
+ghostmesh ca path                   # Certificate to install on your devices
+ghostmesh dns run|install|uninstall # Resolve .ghost names
+ghostmesh service install           # Start the node automatically</code></pre>
       </section>
 
       <!-- Firewalls & Troubleshooting -->
@@ -389,7 +434,7 @@ ghostmesh up [--port 4242] [--ip 10.42.0.1]    # Run standalone background node<
         </ul>
 
         <h3>2. NAT Types & Symmetric NAT</h3>
-        <p>UDP hole-punching succeeds with Cone NATs (Full Cone, Restricted Cone, Port-Restricted Cone). When a network uses <strong>Symmetric NAT</strong> (common in enterprise networks), external ports change randomly for each destination. For symmetric networks, a relay fallback (DERP / TURN) or port forwarding is required.</p>
+        <p>UDP hole-punching succeeds with Cone NATs (Full Cone, Restricted Cone, Port-Restricted Cone). When a network uses <strong>Symmetric NAT</strong> (common in enterprise networks), external ports change randomly for each destination. For symmetric networks, your own relay (<code>ghostmesh relay add</code>) or port forwarding is required.</p>
       </section>
     </main>
   </div>
