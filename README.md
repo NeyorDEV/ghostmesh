@@ -1,5 +1,7 @@
 # GhostMesh
 
+**English** | [Français](README.fr.md)
+
 [![GitHub release](https://img.shields.io/github/v/release/NeyorDEV/ghostmesh?color=06b6d4)](https://github.com/NeyorDEV/ghostmesh/releases/latest)
 [![CI & Build](https://github.com/NeyorDEV/ghostmesh/actions/workflows/ci.yml/badge.svg)](https://github.com/NeyorDEV/ghostmesh/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-MIT%2FApache--2.0-blue.svg)](#license)
@@ -12,7 +14,7 @@ GhostMesh connects your devices directly over UDP, with an optional relay you ho
 
 ## Downloads
 
-Download the standalone executables from the **[latest release (v0.3.0)](https://github.com/NeyorDEV/ghostmesh/releases/latest)**:
+Download the standalone executables from the **[latest release (v0.3.1)](https://github.com/NeyorDEV/ghostmesh/releases/latest)**:
 
 - **`ghostmesh-gui.exe` (desktop app with graphical interface):**
   - Full application: dashboard, QR code, peer management, one-click RDP, chat and file transfers.
