@@ -1,0 +1,25 @@
+# Met à jour le portfolio (neyordev.github.io) dès qu'une release est publiée, modifiée ou supprimée,
+# sans attendre sa mise à jour planifiée que GitHub retarde souvent de plusieurs heures.
+# Secret nécessaire : SITE_TOKEN, jeton GitHub limité au dépôt neyordev.github.io (Actions : lecture et écriture).
+name: Mise à jour du portfolio
+
+on:
+  release:
+    types: [published, edited, deleted]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  portfolio:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Relance le déploiement de neyordev.github.io
+        env:
+          GH_TOKEN: ${{ secrets.SITE_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::Secret SITE_TOKEN absent : le portfolio se mettra à jour à sa prochaine exécution planifiée."
+            exit 0
+          fi
+          gh workflow run deploy.yml -R NeyorDEV/neyordev.github.io
