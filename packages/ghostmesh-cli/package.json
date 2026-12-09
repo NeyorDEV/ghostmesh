@@ -1,6 +1,6 @@
 {
   "name": "ghostmesh-cli",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "Decentralized P2P encrypted mesh overlay CLI built with Rust",
   "bin": {
     "ghostmesh": "bin/ghostmesh.js"
