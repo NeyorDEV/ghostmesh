@@ -14,7 +14,7 @@ GhostMesh relie directement vos appareils en UDP, avec un relais facultatif que 
 
 ## Téléchargements
 
-Téléchargez les exécutables autonomes depuis la **[dernière release (v0.3.1)](https://github.com/NeyorDEV/ghostmesh/releases/latest)** :
+Téléchargez les exécutables autonomes depuis la **[page de téléchargements](https://neyordev.github.io/downloads.html#dl-ghostmesh)** :
 
 - **`ghostmesh-gui.exe` (application de bureau) :**
   - Application complète : tableau de bord, QR code, gestion des pairs, bureau à distance en un clic, messagerie et transferts de fichiers.

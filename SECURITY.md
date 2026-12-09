@@ -49,9 +49,13 @@ restricted by an X.509 name constraint to `*.ghost`: installing it on a phone or
 it vouch for any other website. Its private key is stored like the identity key. Leaf certificates
 last 90 days.
 
-**Updates.** Update manifests are verified (XEdDSA signature under a pinned release key, version
-strictly newer, HTTPS URL, SHA-256 of the file). No release key is published yet, so the verification
-code accepts nothing, and automatic installation is not implemented.
+**Updates.** The desktop app installs an update only if its manifest is signed (XEdDSA) with the
+release key built into the program, the version is strictly newer (no rollback), the file is a
+GitHub release asset of this project, and its SHA-256 matches the signed manifest. A leaked
+GitHub account alone cannot push an update without the signing key; the signing key is kept off the
+repository by the maintainer. If that key is lost or leaked, users must install a new version by
+hand, because the key is part of the program. The command-line program and the npm package do not
+update themselves.
 
 ## What the servers see
 

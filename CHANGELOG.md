@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0
+
+- **In-app update:** the desktop app finds a newer release by itself and a button in the banner
+  downloads, verifies and installs it, then restarts. Settings and the private key are untouched.
+  Updates are signed with the maintainer's release key (built into the program) and checked against
+  a SHA-256 hash; an unsigned, older, or differently hosted update is refused.
+- Releases now include `latest.json` and `latest.json.sig`. New maintainer commands
+  `ghostmesh update keygen` and `ghostmesh update sign`; see `docs/RELEASING.md`.
+- Versions up to 0.3.1 have no updater: install 0.4.0 by hand once.
+
 ## 0.3.1
 
 - Desktop app: French / English switch (English by default). Some messages produced by the engine,
