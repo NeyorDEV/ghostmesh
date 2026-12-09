@@ -18,7 +18,8 @@
     'Decline': 'Refuser',
     'UPDATE': 'MISE À JOUR',
     'is available!': 'est disponible !',
-    'Download Update': 'Télécharger la mise à jour',
+    'Update now': 'Mettre à jour',
+    'Updating...': 'Mise à jour...',
     'Dismiss': 'Ignorer',
     'Virtual Network': 'Réseau virtuel',
     'Interface:': 'Interface :',
@@ -186,6 +187,7 @@
     [/^Routing Internet through Exit Node /, 'Internet passe par la passerelle '],
     [/^(Failed to disconnect|Could not update access|Could not revoke|Failed to send message|Failed to update startup configuration): /, 'Échec : '],
     [/^(GhostDrop|GhostSync|Join|Accept|Decline|Connection request|Forget|RDP launch|Exit Node|Exit node sharing|Clipboard settings|Clipboard send) error: /, 'Erreur : '],
+    [/^Update failed: /, 'Échec de la mise à jour : '],
     [/^Cannot open folder: /, "Impossible d'ouvrir le dossier : "],
   ];
 

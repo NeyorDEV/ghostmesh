@@ -21,7 +21,7 @@ const CHUNK_SIZE: usize = 128 * 1024;
 #[derive(Parser, Debug)]
 #[command(name = "ghostmesh")]
 #[command(author = "NeyorDEV")]
-#[command(version = "0.3.1")]
+#[command(version = "0.4.0")]
 #[command(about = "Decentralized P2P Encrypted Mesh Overlay & Direct File Transfer", long_about = None)]
 struct Cli {
     #[command(subcommand)]
@@ -37,6 +37,21 @@ enum ServiceAction {
     },
     /// Remove it
     Uninstall,
+}
+
+#[derive(Subcommand, Debug)]
+enum UpdateAction {
+    /// Create the release signing key (maintainers only). Keep the file private and backed up.
+    Keygen {
+        /// File that will hold the private key
+        out: PathBuf,
+    },
+    /// Sign a release manifest; writes `<manifest>.sig`
+    Sign {
+        manifest: PathBuf,
+        #[arg(long)]
+        key: PathBuf,
+    },
 }
 
 #[derive(Subcommand, Debug)]
@@ -144,6 +159,12 @@ enum Commands {
         /// TCP ports opened by the phone profile, e.g. 8765,5173 or 8000-8100
         #[arg(long, value_delimiter = ',')]
         ports: Vec<String>,
+    },
+
+    /// Release signing tools used to publish updates (maintainers only)
+    Update {
+        #[command(subcommand)]
+        action: UpdateAction,
     },
 
     /// Run the node in the background at startup
@@ -421,6 +442,48 @@ async fn main() -> anyhow::Result<()> {
             ghost_core::save_config(&cfg).map_err(|e| anyhow::anyhow!(e))?;
             println!("Access updated (a running GhostMesh applies it within 30 s).");
         }
+
+        Commands::Update { action } => match action {
+            UpdateAction::Keygen { out } => {
+                if out.exists() {
+                    anyhow::bail!(
+                        "{} already exists, refusing to overwrite a signing key",
+                        out.display()
+                    );
+                }
+                let id = IdentityKeypair::generate()?;
+                std::fs::write(&out, hex::encode(id.private))?;
+                println!(
+                    "Private key written to {} (keep it secret and back it up).",
+                    out.display()
+                );
+                println!(
+                    "Public key, to put in RELEASE_PUBLIC_KEY_HEX: {}",
+                    id.public_hex()
+                );
+            }
+            UpdateAction::Sign { manifest, key } => {
+                let private: [u8; 32] = hex::decode(std::fs::read_to_string(&key)?.trim())?
+                    .try_into()
+                    .map_err(|_| anyhow::anyhow!("the key file must hold 32 bytes in hex"))?;
+                let public = ghost_crypto::public_from_private(&private);
+                let body = std::fs::read(&manifest)?;
+                let sig = ghost_crypto::xeddsa_sign(&private, &body);
+                // Never ship a signature that the published key would reject.
+                anyhow::ensure!(
+                    ghost_crypto::xeddsa_verify(&public, &body, &sig),
+                    "signature self-check failed"
+                );
+                let out = PathBuf::from(format!("{}.sig", manifest.display()));
+                std::fs::write(&out, hex::encode(sig))?;
+                println!(
+                    "Signed {} with key {} -> {}",
+                    manifest.display(),
+                    hex::encode(public),
+                    out.display()
+                );
+            }
+        },
 
         Commands::Ca { action } => {
             let (ca, created) = ghost_pki::load_or_create_authority()?;

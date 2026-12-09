@@ -793,20 +793,29 @@ const btnUpdateLink = document.getElementById('btn-update-link');
 
 async function checkForUpdates() {
   try {
-    const res = await fetch('https://api.github.com/repos/NeyorDEV/ghostmesh/releases/latest');
-    if (res.ok) {
-      const data = await res.json();
-      const latestTag = data.tag_name || '';
-      const currentVer = 'v0.3.1';
-      if (latestTag && latestTag !== currentVer && latestTag > currentVer) {
-        updateTag.textContent = latestTag;
-        updateAlert.style.display = 'flex';
-      }
+    // The app itself looks for a signed release; nothing is shown when up to date or offline.
+    const info = await invoke('check_update');
+    if (info && info.version) {
+      updateTag.textContent = info.version;
+      updateAlert.style.display = 'flex';
     }
   } catch (e) {
     // Silently continue if offline
   }
 }
+
+btnUpdateLink.addEventListener('click', async (e) => {
+  e.preventDefault();
+  btnUpdateLink.textContent = 'Updating...';
+  btnUpdateLink.style.pointerEvents = 'none';
+  try {
+    await invoke('apply_update'); // the app restarts on the new version
+  } catch (err) {
+    alert('Update failed: ' + err);
+    btnUpdateLink.textContent = 'Update now';
+    btnUpdateLink.style.pointerEvents = '';
+  }
+});
 
 btnCloseUpdate.addEventListener('click', () => {
   updateAlert.style.display = 'none';

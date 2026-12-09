@@ -1,4 +1,5 @@
 mod ghostdrop;
+mod updater;
 
 use ghost_core::MeshEngine;
 use ghost_protocol::InviteTicket;
@@ -612,6 +613,55 @@ async fn ghostdrop_open_folder() -> Result<(), String> {
     Ok(())
 }
 
+#[derive(Serialize)]
+pub struct UpdateInfo {
+    pub version: String,
+    pub notes: String,
+}
+
+/// Looks for a newer, correctly signed release. Returns `None` when up to date or offline.
+#[tauri::command]
+async fn check_update(app: tauri::AppHandle) -> Result<Option<UpdateInfo>, String> {
+    let current = app.package_info().version.to_string();
+    let found = tokio::task::spawn_blocking(move || updater::fetch_manifest(&current))
+        .await
+        .map_err(|e| e.to_string())?;
+    Ok(found.ok().map(|m| UpdateInfo {
+        version: format!("v{}", m.version.trim_start_matches('v')),
+        notes: m.notes,
+    }))
+}
+
+/// Downloads, verifies and installs the update, then restarts the app on the new version.
+#[tauri::command]
+async fn apply_update(app: tauri::AppHandle) -> Result<(), String> {
+    if !cfg!(windows) {
+        return Err("Automatic update is only available for the Windows program".into());
+    }
+    let current_version = app.package_info().version.to_string();
+    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+    let target = exe.clone();
+    tokio::task::spawn_blocking(move || -> Result<(), String> {
+        let manifest = updater::fetch_manifest(&current_version)?;
+        let bytes = updater::download_verified(&manifest)?;
+        updater::swap_executable(&target, &bytes)
+    })
+    .await
+    .map_err(|e| e.to_string())??;
+
+    // Same arguments as now (for example --silent at login), plus a flag telling the new instance
+    // to wait for this one to release its network port.
+    let mut command = std::process::Command::new(&exe);
+    command
+        .args(std::env::args().skip(1).filter(|a| a != "--updated"))
+        .arg("--updated");
+    command
+        .spawn()
+        .map_err(|e| format!("The update is installed but the app could not restart: {e}"))?;
+    app.exit(0);
+    Ok(())
+}
+
 pub fn run() {
     let transfer_status = Arc::new(RwLock::new(None));
 
@@ -636,8 +686,15 @@ pub fn run() {
             }
 
             let handle = app.handle().clone();
+            let just_updated = std::env::args().any(|a| a == "--updated");
 
             tauri::async_runtime::spawn(async move {
+                if let Ok(exe) = std::env::current_exe() {
+                    updater::cleanup_old(&exe);
+                }
+                if just_updated {
+                    let _ = tokio::task::spawn_blocking(updater::wait_for_previous_instance).await;
+                }
                 match MeshEngine::bind(4242).await {
                     Ok(engine) => {
                         let arc_engine = Arc::new(engine);
@@ -691,6 +748,8 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             get_node_status,
+            check_update,
+            apply_update,
             create_invite,
             join_peer,
             disconnect_peer,

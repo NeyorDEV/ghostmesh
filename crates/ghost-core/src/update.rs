@@ -10,8 +10,9 @@ use ghost_crypto::{ct_eq32, sha256, xeddsa_verify};
 use serde::{Deserialize, Serialize};
 
 /// Release signing key (X25519 public key, hex). Empty until the maintainer publishes one: with no
-/// key, no manifest is ever accepted.
-pub const RELEASE_PUBLIC_KEY_HEX: &str = "";
+/// key, no manifest is ever accepted. The private half stays with the maintainer, outside the repository.
+pub const RELEASE_PUBLIC_KEY_HEX: &str =
+    "586c1e291e330f7580e24b3dca97f6304d770a97fabf0d8b67618e61d7a87053";
 
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
 pub struct UpdateManifest {
@@ -197,8 +198,8 @@ mod tests {
             Err(UpdateError::BadKey)
         );
         assert!(
-            release_key().is_none(),
-            "no key is trusted until the maintainer publishes one"
+            release_key().is_some(),
+            "the release key must be a valid 32-byte hex value"
         );
     }
 

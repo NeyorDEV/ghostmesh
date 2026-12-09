@@ -19,6 +19,8 @@ ghost-crypto = { path = "../../../crates/ghost-crypto" }
 ghost-nat = { path = "../../../crates/ghost-nat" }
 ghost-tun = { path = "../../../crates/ghost-tun" }
 ghost-core = { path = "../../../crates/ghost-core" }
+ureq = "2"
+hex = "0.4"
 
 tauri = { version = "2.1", features = ["tray-icon"] }
 tokio = { version = "1", features = ["full"] }
